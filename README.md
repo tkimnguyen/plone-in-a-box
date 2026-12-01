@@ -10,20 +10,30 @@ Updated 2026-12-01 by `scripts/usage-stats.py`; every row is in `usage.csv`.
 | 692002 deprecated duplicate | 22 | 0 | 2026-12-01 |
 | 931893 Plone in a Box | 19 | 0 | 2026-12-01 |
 
+## Servers that send usage statistics
+
+Only servers whose owners turned usage statistics on (`plone-stats`), each counted once, from its newest report; a server that hasn't reported for 8 days no longer counts as reporting.
+
+| What | Value | Servers |
+|---|---|---:|
+| servers | reporting in the last 8 days | 0 |
+
 ## Image downloads (every pull, including CI and weekly updates)
 
 | Package | Downloads | As of |
 |---|---:|---|
-| ghcr.io/collective/plone-in-a-box-backend | 436 | 2026-12-01 |
-| ghcr.io/collective/plone-in-a-box-frontend | 478 | 2026-12-01 |
+| ghcr.io/collective/plone-in-a-box-backend | 475 | 2026-12-01 |
+| ghcr.io/collective/plone-in-a-box-frontend | 520 | 2026-12-01 |
 
-## GitHub traffic by week (unique visitors are summed over the days)
+## GitHub visitors by week (unique visitors are summed over the days)
 
-| Week of | Repository | Views | Unique viewers | Clones |
-|---|---|---:|---:|---:|
-| 2026-11-30 | tkimnguyen/plone-in-a-box | 1 | 1 | 203 |
-| 2026-11-30 | collective/plone-in-a-box | 8 | 7 | 31 |
-| 2026-11-23 | tkimnguyen/plone-in-a-box | 80 | 21 | 2679 |
-| 2026-11-23 | collective/plone-in-a-box | 87 | 35 | 658 |
-| 2026-11-16 | tkimnguyen/plone-in-a-box | 85 | 12 | 1403 |
-| 2026-11-16 | collective/plone-in-a-box | 38 | 8 | 493 |
+Clones are left out: most come from automated services that copy public repositories, so they don't measure use. They're still in `usage.csv`.
+
+| Week of | Repository | Views | Unique viewers |
+|---|---|---:|---:|
+| 2026-11-30 | tkimnguyen/plone-in-a-box | 1 | 1 |
+| 2026-11-30 | collective/plone-in-a-box | 8 | 7 |
+| 2026-11-23 | tkimnguyen/plone-in-a-box | 80 | 21 |
+| 2026-11-23 | collective/plone-in-a-box | 87 | 35 |
+| 2026-11-16 | tkimnguyen/plone-in-a-box | 85 | 12 |
+| 2026-11-16 | collective/plone-in-a-box | 38 | 8 |

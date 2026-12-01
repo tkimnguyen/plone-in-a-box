@@ -16,13 +16,20 @@ Only servers whose owners turned usage statistics on (`plone-stats`), each count
 
 | What | Value | Servers |
 |---|---|---:|
+| servers | ever reported | 0 |
 | servers | reporting in the last 8 days | 0 |
+
+## Launch Stack on AWS (template fetches by week)
+
+CloudFormation fetches the template to show the Launch Stack page, and probably again to create the stack, so this counts interest more than servers. Curl is the release workflow's own check.
+
+No logs yet.
 
 ## Image downloads (every pull, including CI and weekly updates)
 
 | Package | Downloads | As of |
 |---|---:|---|
-| ghcr.io/collective/plone-in-a-box-backend | 475 | 2026-12-01 |
+| ghcr.io/collective/plone-in-a-box-backend | 487 | 2026-12-01 |
 | ghcr.io/collective/plone-in-a-box-frontend | 520 | 2026-12-01 |
 
 ## GitHub visitors by week (unique visitors are summed over the days)

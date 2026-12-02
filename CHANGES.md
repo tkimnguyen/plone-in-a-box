@@ -1,3 +1,10 @@
+2.29 (unreleased)
+-----------------
+
+- **Usage statistics from older servers:** a server set up before 2.28 that
+  gets `plone-stats` by running the add-updates command again now reports its
+  release as "before 2.28" instead of "?".
+
 2.28 (2026-12-01)
 -----------------
 

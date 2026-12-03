@@ -1,6 +1,12 @@
 2.29 (unreleased)
 -----------------
 
+- **Your setup lines, for DigitalOcean and Hetzner:** a page that makes the
+  lines to paste from a form (password, domain, time zone, email, a theme, a
+  demo login and the rest), at collective.github.io/plone-in-a-box/setup/,
+  linked from the start page and the setup guide. Nothing you type leaves the
+  page: the lines are made in your browser.
+
 - **Usage statistics from older servers:** a server set up before 2.28 that
   gets `plone-stats` by running the add-updates command again now reports its
   release as "before 2.28" instead of "?".

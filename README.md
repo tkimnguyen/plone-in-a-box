@@ -62,7 +62,9 @@ Details: [setup guide, Linode](docs/setup-guide.md#option-a-linode).
    ```
 3. Create the Droplet, then open its IP address in your browser.
 
-For more settings (a domain for HTTPS, the time zone, versions, add-ons, a theme), paste [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
+For more settings (a domain for HTTPS, the time zone, email, a theme), fill in the form on
+[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you. Or paste
+[`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
 
 Details: [setup guide, DigitalOcean](docs/setup-guide.md#console-deployment-easiest-1).
 
@@ -90,7 +92,9 @@ Details: [setup guide, AWS console](docs/setup-guide.md#console-deployment-easie
    ```
 3. Click **Create & Buy now**, then open the server's IPv4 address in your browser.
 
-For more settings (a domain for HTTPS, the time zone, versions, add-ons, a theme), paste [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
+For more settings (a domain for HTTPS, the time zone, email, a theme), fill in the form on
+[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you. Or paste
+[`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
 
 Details: [setup guide, Hetzner](docs/setup-guide.md#console-deployment-easiest-2).
 

@@ -2,9 +2,11 @@
 """The add-on catalog (addons.yml): checks it, and makes what's built from it.
 
   python3 scripts/catalog.py check    check the entries, and that the start page
-                                      (docs/index.html) and docs/try/ are up to
-                                      date (CI runs this)
-  python3 scripts/catalog.py pages    write the start page and the Try It pages
+                                      (docs/index.html), the setup lines page
+                                      (docs/setup/) and docs/try/ are up to date
+                                      (CI runs this)
+  python3 scripts/catalog.py pages    write the start page, the setup lines page
+                                      and the Try It pages
   python3 scripts/catalog.py matrix   print the frontend image builds, as a
                                       GitHub Actions matrix (JSON)
   python3 scripts/catalog.py images   check that the ready-made images can be
@@ -646,6 +648,8 @@ set a root password, and click <strong>Create Linode</strong>.</li>
 Startup scripts</strong> (DigitalOcean) or <strong>Cloud config</strong> (Hetzner). Replace <code>CHANGE-ME</code>
 with your admin password (at least 12 characters), keeping the quotes:</p>
 {copyable(launcher)}
+<p>Want a domain name, email or a theme from the start? <a href="setup/">Fill in a form</a>, and it makes the lines
+for you.</p>
 <p class="note">Then open the server's IP address in a browser. More detail:
 <a href="{GUIDE}#option-c-digitalocean">DigitalOcean</a>,
 <a href="{GUIDE}#option-d-hetzner">Hetzner</a>.</p>
@@ -684,10 +688,256 @@ choose.</td></tr>
                 "Your own Plone 6 website on a cloud server, without needing a command line.", body, footer)
 
 
+# --- The setup lines page ------------------------------------------------------------
+# A form that writes the lines to paste into a DigitalOcean or Hetzner server, in the browser only.
+# (variable, label, kind, help). Kinds: text, secret, email, url, number, yesno, timezone. The defaults come from
+# src/user-data.sh, and the page leaves out what matches them, since the server uses the same defaults.
+SETUP_GROUPS = [
+    ("Your site", [
+        ("ADMIN_PASSWORD", "Admin password", "secret",
+         "For the <code>admin</code> login, at least 12 characters. Left empty, one is made up for you."),
+        ("DOMAIN", "Domain name", "text",
+         "Optional, such as <code>www.example.org</code>. Point it at the server first, to get HTTPS. You can "
+         "add it later too."),
+        ("LETSENCRYPT_EMAIL", "Email for the HTTPS certificate", "email",
+         "Needed with a domain name: Let's Encrypt writes here if the certificate has a problem."),
+        ("SITE_TIMEZONE", "Time zone", "timezone", ""),
+        ("SITE_LANGUAGE", "Language", "text", "A language code, such as <code>en</code>, <code>de</code>, "
+         "<code>fr</code>, <code>es</code> or <code>pt-br</code>."),
+        ("STARTER_CONTENT", "Start with Plone's welcome page", "yesno", "Untick for an empty site."),
+    ]),
+    ("Letting others try it", [
+        ("DEMO_USER", "Demo login", "text", "Optional: a username such as <code>demo</code>, for people you let "
+         "try the site."),
+        ("DEMO_PASSWORD", "Demo login password", "secret",
+         "At least 12 characters. Left empty, one is made up for you."),
+        ("DEMO_ROLES", "Demo login roles", "text", "Separated by commas, such as <code>Editor</code>. Left empty: "
+         "the roles the theme suggests, or Site Administrator."),
+    ]),
+    ("Updates and notifications", [
+        ("AUTO_UPDATE", "Install updates automatically", "yesno",
+         "Every week, after a backup, and undone if the site doesn't come back."),
+        ("NOTIFY_URL", "Notification URL", "url", "Optional: update reports go here, such as an "
+         "<code>https://ntfy.sh/</code> topic for the ntfy phone app, or a Slack, Discord, Google Chat, Mattermost "
+         "or Teams webhook."),
+    ]),
+    ("Email", [
+        ("SMTP_HOST", "SMTP server", "text", "Optional: your email relay service, for password resets, forms and "
+         f'update reports (see <a href="{GUIDE}#sending-email">Sending email</a>).'),
+        ("SMTP_PORT", "SMTP port", "number", ""),
+        ("SMTP_USER", "SMTP username", "text", ""),
+        ("SMTP_PASSWORD", "SMTP password", "secret", ""),
+        ("EMAIL_FROM", "Send from", "email", "At a domain the service has verified."),
+        ("REPORT_EMAIL", "Send reports to", "email", "Left empty: the Send from address."),
+    ]),
+    ("Extras", [
+        ("CONTROL_PANEL", "Control panel (preview)", "yesno",
+         "How your site is doing, on your phone, with a few buttons."),
+        ("SHARE_STATS", "Usage statistics", "yesno",
+         "Once a week, tells the Plone in a Box developers which release, provider, size and features the server "
+         f'uses, and nothing about you or your site (<a href="{GUIDE}#usage-statistics">what\'s sent</a>).'),
+    ]),
+]
+SETUP_MORE = [
+    ("PLONE_VERSION", "Plone version", "text", ""),
+    ("VOLTO_VERSION", "Volto version", "text", ""),
+    ("ADDONS", "Backend add-ons", "text", "Python package names, separated by spaces."),
+    ("FRONTEND_IMAGE", "Frontend image", "text", "Replaces the theme chosen above."),
+    ("BACKEND_IMAGE", "Backend image", "text", "Such as a Plone distribution's."),
+    ("REGISTRY_USER", "Registry username", "text", "For private images."),
+    ("REGISTRY_TOKEN", "Registry token", "secret", "Read-only."),
+    ("SPAMHAUS_KEY", "Spamhaus key", "secret", ""),
+    ("LOG_SERVER", "Log server", "text", "<code>HOST:PORT</code>, over TLS."),
+    ("LOG_TOKEN", "Log token", "secret", ""),
+    ("LOG_REQUESTS", "Send one log line per web request", "yesno", ""),
+    ("METRICS_ENDPOINT", "OpenTelemetry endpoint", "url", f'See <a href="{GUIDE}#graphs">Graphs</a>.'),
+    ("METRICS_USER", "OpenTelemetry user or instance ID", "text", ""),
+    ("METRICS_TOKEN", "OpenTelemetry token", "secret", ""),
+]
+
+SETUP_SCRIPT = r"""
+(function () {
+  var form = document.getElementById('setup');
+  var out = document.getElementById('lines');
+  var notes = document.getElementById('problems');
+  var data = JSON.parse(document.getElementById('setup-data').textContent);
+  var tz = document.getElementById('f-SITE_TIMEZONE');
+  var here = 'UTC';
+  try { here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+  var zones = [];
+  try { zones = Intl.supportedValuesOf('timeZone').slice(); } catch (e) {}
+  if (zones.indexOf('UTC') < 0) { zones.unshift('UTC'); }
+  if (zones.indexOf(here) < 0) { zones.push(here); }
+  zones.forEach(function (z) { var o = document.createElement('option'); o.value = o.textContent = z; tz.appendChild(o); });
+  tz.value = here;
+
+  function value(name) {
+    var el = document.getElementById('f-' + name);
+    if (!el) { return ''; }
+    if (el.type === 'checkbox') { return el.checked ? 'yes' : 'no'; }
+    return el.value.trim();
+  }
+  function update() {
+    var problems = [];
+    var chosen = {};
+    var theme = data.themes[document.getElementById('f-theme').value];
+    if (theme) { theme.settings.forEach(function (s) { chosen[s[0]] = s[1]; }); }
+    var lines = ['#!/bin/bash'];
+    data.order.forEach(function (name) {
+      var el = document.getElementById('f-' + name);
+      if (el) { el.removeAttribute('aria-invalid'); }
+      var v = value(name);
+      if (chosen[name] !== undefined) {
+        if (v === '' || v === data.defaults[name]) { v = chosen[name]; }
+        else if (v !== chosen[name]) { problems.push(data.labels[name] + ' replaces ' + theme.name + '\u2019s.'); }
+      }
+      if (/['\\]/.test(v)) {
+        problems.push(data.labels[name] + ' can\u2019t contain a single quote or a backslash.');
+        if (el) { el.setAttribute('aria-invalid', 'true'); }
+        return;
+      }
+      if (v === data.defaults[name]) { return; }
+      lines.push('export ' + name + "='" + v + "'");
+    });
+    var pw = value('ADMIN_PASSWORD');
+    if (pw === '') { problems.push('No admin password yet: without one, a password is made up and saved on the server.'); }
+    else if (pw.length < 12) { problems.push('The admin password is shorter than 12 characters, so one would be made up instead.'); }
+    var demo = value('DEMO_PASSWORD');
+    if (demo !== '' && demo.length < 12) { problems.push('The demo login password is shorter than 12 characters, so one would be made up instead.'); }
+    if (demo !== '' && value('DEMO_USER') === '') { problems.push('There\u2019s a demo login password, but no demo login.'); }
+    if (value('DOMAIN') !== '' && value('LETSENCRYPT_EMAIL') === '') { problems.push('With a domain name, fill in the email for the HTTPS certificate too.'); }
+    if (value('SMTP_HOST') !== '' && value('EMAIL_FROM') === '') { problems.push('With an SMTP server, fill in Send from too.'); }
+    if (theme && theme.x86_only) { problems.push('On Hetzner, choose an x86 server type (Intel or AMD), not Arm: ' + theme.name + '\u2019s images are made for x86.'); }
+    lines.push(data.launcher);
+    out.textContent = lines.join('\n');
+    notes.textContent = '';
+    problems.forEach(function (p) { var li = document.createElement('li'); li.textContent = p; notes.appendChild(li); });
+    notes.hidden = problems.length === 0;
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  update();
+})();
+"""
+
+SETUP_STYLE = """
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .4rem 1rem .8rem; margin: 1.2rem 0; min-width: 0; }
+legend { font-weight: 700; padding: 0 .3rem; }
+.field { margin: .8rem 0; }
+.field > label { display: block; font-weight: 600; margin-bottom: .2rem; }
+.field .note { margin: .2rem 0 0; }
+label.check { font-weight: 600; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], select {
+  width: 100%; font: inherit; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); }
+input[aria-invalid=true] { border-color: #c0392b; }
+details { margin: 1.2rem 0; }
+summary { cursor: pointer; color: var(--link); }
+.problems { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid #d68910;
+  border-radius: 8px; padding: .6rem 1.2rem .6rem 2.4rem; }
+"""
+
+
+def user_data_defaults():
+    """{variable: default} from the export lines in src/user-data.sh."""
+    text = open(os.path.join(ROOT, "src", "user-data.sh"), encoding="utf-8").read()
+    return dict(re.findall(r"^export ([A-Z_]+)='([^']*)'$", text, re.M))
+
+
+def setup_field(name, label, kind, hint, defaults):
+    fid = f"f-{name}"
+    help_text = f'<p class="note">{hint}</p>' if hint else ""
+    if kind == "yesno":
+        checked = " checked" if defaults[name] == "yes" else ""
+        return (f'<div class="field"><label class="check"><input type="checkbox" id="{fid}"{checked}> '
+                f'{html.escape(label)}</label>{help_text}</div>')
+    if kind == "timezone":
+        control = f'<select id="{fid}"></select>'
+    else:
+        input_type = {"secret": "password", "email": "email", "url": "url", "number": "number"}.get(kind, "text")
+        complete = "new-password" if kind == "secret" else "off"
+        control = (f'<input type="{input_type}" id="{fid}" value="{html.escape(defaults[name])}" spellcheck="false" '
+                   f'autocomplete="{complete}">')
+    return f'<div class="field"><label for="{fid}">{html.escape(label)}</label>{control}{help_text}</div>'
+
+
+def setup_page(version, entries):
+    """Fill in a form, copy the lines: DigitalOcean and Hetzner without editing the lines by hand."""
+    defaults = user_data_defaults()
+    fields = [f for _title, group in SETUP_GROUPS for f in group] + SETUP_MORE
+    missing = [f[0] for f in fields if f[0] not in defaults]
+    if missing:
+        raise CatalogError("the setup lines page has settings that src/user-data.sh doesn't: " + ", ".join(missing))
+    names = {f[0] for f in fields}
+    order = [name for name in defaults if name in names]
+    themes = {e["id"]: {"name": e["name"], "settings": [[var, value] for var, _p, _f, value in settings(e)],
+                        "x86_only": ready_made(e) and e["arm"] != "yes"}
+              for e in entries if settings(e)}
+    launcher = ("curl -fsSL --retry 10 --retry-all-errors -o /root/plone-in-a-box.sh "
+                f"https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/{version}/src/StackScript"
+                " && bash /root/plone-in-a-box.sh")
+    data = {"order": order, "defaults": {n: defaults[n] for n in order}, "themes": themes, "launcher": launcher,
+            "labels": {f[0]: f[1] for f in fields}}
+    data_json = json.dumps(data).replace("</", "<\\/")  # in a <script> element, only "</" needs escaping
+
+    theme_options = "\n".join(f'<option value="{html.escape(e["id"])}">{html.escape(e["name"])}</option>'
+                              for e in entries if settings(e))
+    groups = []
+    for title, group in SETUP_GROUPS:
+        inner = "\n".join(setup_field(*f, defaults) for f in group)
+        if title == "Your site":
+            inner += f"""
+<div class="field"><label for="f-theme">Theme or distribution</label><select id="f-theme">
+<option value="">Standard Volto</option>
+{theme_options}
+</select><p class="note">The same ones as the <a href="../try/">Try It pages</a>.</p></div>"""
+        groups.append(f"<fieldset><legend>{html.escape(title)}</legend>\n{inner}\n</fieldset>")
+    more = "\n".join(setup_field(*f, defaults) for f in SETUP_MORE)
+    groups_html = "\n".join(groups)
+    body = f"""<h1>Your setup lines</h1>
+<p class="lead">For DigitalOcean and Hetzner: fill in what you want, then copy the lines into your new server.</p>
+<p><strong>Nothing you type leaves this page.</strong> The lines are made in your browser and aren't sent
+anywhere, not even to us. They contain your passwords, so paste them only into your provider's form.</p>
+
+<form id="setup" autocomplete="off">
+{groups_html}
+<details><summary>More settings, for the technical</summary>
+<fieldset><legend>More</legend>
+{more}
+</fieldset>
+</details>
+</form>
+
+<h2 id="your-lines">Your lines</h2>
+<ul id="problems" class="problems" hidden></ul>
+<div class="copy"><pre><code id="lines"></code></pre></div>
+<ol>
+<li>Create an Ubuntu 26.04 server with 1 GB of memory or more: in DigitalOcean, <strong>Create → Droplets</strong>;
+in the <a href="https://console.hetzner.com">Hetzner Console</a>, your project's <strong>Create server</strong>.</li>
+<li>Paste the lines into <strong>Additional Options → Startup scripts</strong> (DigitalOcean) or
+<strong>Cloud config</strong> (Hetzner), and create the server.</li>
+<li>Open the server's IP address in a browser. Setup takes about 10 minutes, and the page shows how far it got.</li>
+</ol>
+<p class="note">More detail: <a href="{GUIDE}#option-c-digitalocean">DigitalOcean</a>,
+<a href="{GUIDE}#option-d-hetzner">Hetzner</a>. On Linode, the
+<a href="https://cloud.linode.com/stackscripts/{LINODE_STACKSCRIPT}">StackScript</a> is already a form with the same
+settings, and so is <a href="{html.escape(AWS_LAUNCH)}">Launch on AWS</a>.</p>
+<noscript><p>This page needs JavaScript to make the lines. Without it, use
+<a href="https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/{version}/src/user-data.sh">user-data.sh</a>
+and fill in its setting lines.</p></noscript>
+<style>{SETUP_STYLE}</style>
+<script type="application/json" id="setup-data">{data_json}</script>
+<script>{SETUP_SCRIPT}</script>"""
+    return page("Your setup lines: Plone in a Box™",
+                "Fill in a form and copy the lines for a Plone in a Box server on DigitalOcean or Hetzner.", body)
+
+
 def pages(entries):
-    """{path relative to docs/: content} for the start page and everything in docs/try/."""
+    """{path relative to docs/: content} for the start page, the setup lines page and everything in docs/try/."""
     version = release()
-    out = {"index.html": start_page(version, entries), "try/index.html": index_page(entries)}
+    out = {"index.html": start_page(version, entries), "try/index.html": index_page(entries),
+           "setup/index.html": setup_page(version, entries)}
     for entry in entries:
         if entry["try_it"] == "yes":
             out[f"try/{entry['id']}/index.html"] = try_page(entry, version)
@@ -695,11 +945,12 @@ def pages(entries):
 
 
 def existing_pages():
-    """The pages written by pages(): the start page and docs/try/, relative to docs/."""
+    """The pages written by pages(): the start page, docs/setup/ and docs/try/, relative to docs/."""
     found = {}
-    start = os.path.join(DOCS, "index.html")
-    if os.path.exists(start):
-        found["index.html"] = open(start, encoding="utf-8").read()
+    for rel in ("index.html", "setup/index.html"):
+        path = os.path.join(DOCS, rel)
+        if os.path.exists(path):
+            found[rel] = open(path, encoding="utf-8").read()
     for folder, _dirs, files in os.walk(PAGES):
         for f in files:
             path = os.path.join(folder, f)
@@ -738,16 +989,16 @@ def main(argv):
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)
-            print(f"Wrote {len(wanted)} pages: docs/index.html and docs/try/")
+            print(f"Wrote {len(wanted)} pages: docs/index.html, docs/setup/ and docs/try/")
             return 0
         if command == "check":
             have = existing_pages()
             stale = sorted(set(wanted) ^ set(have) | {r for r in wanted if have.get(r) != wanted[r]})
             if stale:
-                print("docs/index.html or docs/try/ isn't up to date with addons.yml and the release: run "
+                print("docs/index.html, docs/setup/ or docs/try/ isn't up to date with addons.yml and the release: run "
                       "python3 scripts/catalog.py pages, and commit. Different: " + ", ".join(stale), file=sys.stderr)
                 return 1
-            print(f"addons.yml: {len(entries)} entries, docs/index.html and docs/try/ up to date")
+            print(f"addons.yml: {len(entries)} entries, docs/index.html, docs/setup/ and docs/try/ up to date")
             return 0
     except CatalogError as error:
         print(f"error: {error}", file=sys.stderr)

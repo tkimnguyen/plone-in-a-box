@@ -47,6 +47,8 @@ The [setup guide](docs/setup-guide.md) has step-by-step instructions for each pr
    site), set a root password, and pick **No firewall** if Cloud Manager asks for one (the server has its own).
 4. Click **Create Linode**, then open the Linode's IP address in your browser.
 
+Or let [Your setup lines](https://collective.github.io/plone-in-a-box/setup/#create) create the Linode for you, with a key from Linode.
+
 Details: [setup guide, Linode](docs/setup-guide.md#option-a-linode).
 
 ### DigitalOcean
@@ -63,7 +65,8 @@ Details: [setup guide, Linode](docs/setup-guide.md#option-a-linode).
 3. Create the Droplet, then open its IP address in your browser.
 
 For more settings (a domain for HTTPS, the time zone, email, a theme), fill in the form on
-[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you. Or paste
+[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you, or creates the server for you with a key
+from your provider. Or paste
 [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
 
 Details: [setup guide, DigitalOcean](docs/setup-guide.md#console-deployment-easiest-1).
@@ -93,7 +96,8 @@ Details: [setup guide, AWS console](docs/setup-guide.md#console-deployment-easie
 3. Click **Create & Buy now**, then open the server's IPv4 address in your browser.
 
 For more settings (a domain for HTTPS, the time zone, email, a theme), fill in the form on
-[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you. Or paste
+[Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you, or creates the server for you with a key
+from your provider. Or paste
 [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead.
 
 Details: [setup guide, Hetzner](docs/setup-guide.md#console-deployment-easiest-2).

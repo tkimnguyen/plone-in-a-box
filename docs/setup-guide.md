@@ -40,7 +40,7 @@ locations are in Germany and Finland. All four offer automatic server backups fo
 
 ## Option A: Linode
 
-Or let [Your setup lines](https://collective.github.io/plone-in-a-box/setup/#create) create the Linode for you, with a Linode key: the same settings in a
+Or let [Create your site](https://collective.github.io/plone-in-a-box/setup/#create) create the Linode for you, with a Linode key: the same settings in a
 form, and the page creates the server from your browser.
 
 1. Log in to [Cloud Manager](https://cloud.linode.com) and open the
@@ -246,7 +246,7 @@ characters), a password is generated instead; see "Forgot to set the password?" 
    ```
    They download the provisioning script from a fixed Plone in a Box release and run it. For more settings (a
    domain and Let's Encrypt email for HTTPS, the time zone, email, a theme), fill in the form on
-   [Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you, or creates the
+   [Create your site](https://collective.github.io/plone-in-a-box/setup/), which writes the setup text for you, or creates the
    Droplet for you with a DigitalOcean key (nothing you type is sent to us). Or paste the contents of [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead,
    and fill in its setting lines.
 3. Create the Droplet. If you add a Cloud Firewall, allow inbound TCP 22, 80 and 443. (The server's own firewall
@@ -330,7 +330,7 @@ No command line is needed if you choose the admin password here. In the
    curl -fsSL --retry 10 --retry-all-errors -o /root/plone-in-a-box.sh https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/2.28/src/StackScript && bash /root/plone-in-a-box.sh
    ```
    For more settings (a domain and Let's Encrypt email for HTTPS, the time zone, email, a theme), fill in the form on
-   [Your setup lines](https://collective.github.io/plone-in-a-box/setup/), which makes the lines for you, or creates the
+   [Create your site](https://collective.github.io/plone-in-a-box/setup/), which writes the setup text for you, or creates the
    server for you with a Hetzner key (nothing you type is sent to us). Or paste the contents of
    [`src/user-data.sh`](https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/main/src/user-data.sh) instead, and fill in its setting lines.
 8. **Name** is filled in for you; change it if you like (for example `plone`). Click **Create & Buy now**, then open

@@ -2,11 +2,11 @@
 """The add-on catalog (addons.yml): checks it, and makes what's built from it.
 
   python3 scripts/catalog.py check    check the entries, and that the start page
-                                      (docs/index.html), the setup lines page
+                                      (docs/index.html), the Create your site page
                                       (docs/setup/), the domain page
                                       (docs/domain/) and docs/try/ are up to date
                                       (CI runs this)
-  python3 scripts/catalog.py pages    write the start page, the setup lines and
+  python3 scripts/catalog.py pages    write the start page, the Create your site and
                                       domain pages, and the Try It pages
   python3 scripts/catalog.py matrix   print the frontend image builds, as a
                                       GitHub Actions matrix (JSON)
@@ -649,8 +649,8 @@ set a root password, and click <strong>Create Linode</strong>.</li>
 Startup scripts</strong> (DigitalOcean) or <strong>Cloud config</strong> (Hetzner). Replace <code>CHANGE-ME</code>
 with your admin password (at least 12 characters), keeping the quotes:</p>
 {copyable(launcher)}
-<p>Want a domain name, email or a theme from the start? <a href="setup/">Fill in a form</a>, and it makes the lines
-for you. With a key from your cloud company, it can also <a href="setup/#create">create the server for you</a>, on
+<p>Want a domain name, email or a theme from the start? <a href="setup/">Create your site</a> from a form, and it writes the setup
+text for you. With a key from your cloud company, it can also <a href="setup/#create">create the server for you</a>, on
 DigitalOcean, Linode or Hetzner.</p>
 <p>Using your own domain name? <a href="domain/">See which DNS record to add</a>, and check it.</p>
 <p class="note">Then open the server's IP address in a browser. More detail:
@@ -691,8 +691,8 @@ choose.</td></tr>
                 "Your own Plone 6 website on a cloud server, without needing a command line.", body, footer)
 
 
-# --- The setup lines page ------------------------------------------------------------
-# A form that writes the lines to paste into a DigitalOcean or Hetzner server, in the browser only.
+# --- The Create your site page ------------------------------------------------------------
+# A form that writes the setup text to paste into a DigitalOcean or Hetzner server, in the browser only.
 # (variable, label, kind, help). Kinds: text, secret, email, url, number, yesno, timezone. The defaults come from
 # src/user-data.sh, and the page leaves out what matches them, since the server uses the same defaults.
 SETUP_GROUPS = [
@@ -867,7 +867,7 @@ summary { cursor: pointer; color: var(--link); }
 .record th, .record td { text-align: left; padding: .35rem .6rem; border: 1px solid var(--line); overflow-wrap: anywhere; }
 """
 
-# --- One-click: create the server from the setup lines page ---------------------------------------
+# --- One-click: create the server from the Create your site page ---------------------------------------
 # With a key (API token) people make at their cloud company, the page creates the server by calling the company's
 # API straight from the browser: DigitalOcean, Linode and Hetzner all allow it (CORS). The key stays in the page.
 LAUNCH_PROVIDERS = {
@@ -1147,7 +1147,7 @@ LAUNCH_SCRIPT = r"""
 
 
 def launch_section():
-    """The one-click part of the setup lines page."""
+    """The one-click part of the Create your site page."""
     do, li, hz = (LAUNCH_PROVIDERS[p] for p in ("digitalocean", "linode", "hetzner"))
     return f"""<h2 id="create">Or let this page create the server</h2>
 <p>With a key from your cloud company, this page creates the server for you, with the settings above. It talks to
@@ -1215,12 +1215,12 @@ def setup_field(name, label, kind, hint, defaults):
 
 
 def setup_page(version, entries):
-    """Fill in a form, copy the lines: DigitalOcean and Hetzner without editing the lines by hand."""
+    """Create your site: fill in a form, then copy the setup text or let the page create the server."""
     defaults = user_data_defaults()
     fields = [f for _title, group in SETUP_GROUPS for f in group] + SETUP_MORE
     missing = [f[0] for f in fields if f[0] not in defaults]
     if missing:
-        raise CatalogError("the setup lines page has settings that src/user-data.sh doesn't: " + ", ".join(missing))
+        raise CatalogError("the Create your site page has settings that src/user-data.sh doesn't: " + ", ".join(missing))
     names = {f[0] for f in fields}
     order = [name for name in defaults if name in names]
     themes = {e["id"]: {"name": e["name"], "settings": [[var, value] for var, _p, _f, value in settings(e)],
@@ -1247,11 +1247,11 @@ def setup_page(version, entries):
         groups.append(f"<fieldset><legend>{html.escape(title)}</legend>\n{inner}\n</fieldset>")
     more = "\n".join(setup_field(*f, defaults) for f in SETUP_MORE)
     groups_html = "\n".join(groups)
-    body = f"""<h1>Your setup lines</h1>
-<p class="lead">Fill in what you want, then copy the lines into a new DigitalOcean or Hetzner server, or
+    body = f"""<h1>Create your site</h1>
+<p class="lead">Fill in what you want, then copy the setup text into a new DigitalOcean or Hetzner server, or
 <a href="#create">let this page create the server</a> on DigitalOcean, Linode or Hetzner.</p>
-<p><strong>Nothing you type is sent to us.</strong> The lines are made in your browser. They contain your
-passwords, so paste them only into your cloud company's form; if this page creates the server, they go straight
+<p><strong>Nothing you type is sent to us.</strong> The setup text is made in your browser. It contains your
+passwords, so paste it only into your cloud company's form; if this page creates the server, it goes straight
 to your cloud company, and nowhere else.</p>
 
 <form id="setup" autocomplete="off">
@@ -1263,13 +1263,13 @@ to your cloud company, and nowhere else.</p>
 </details>
 </form>
 
-<h2 id="your-lines">Your lines</h2>
+<h2 id="your-lines">Copy the setup text</h2>
 <ul id="problems" class="problems" hidden></ul>
 <div class="copy"><pre><code id="lines"></code></pre></div>
 <ol>
 <li>Create an Ubuntu 26.04 server with 1 GB of memory or more: in DigitalOcean, <strong>Create → Droplets</strong>;
 in the <a href="https://console.hetzner.com">Hetzner Console</a>, your project's <strong>Create server</strong>.</li>
-<li>Paste the lines into <strong>Additional Options → Startup scripts</strong> (DigitalOcean) or
+<li>Paste the setup text into <strong>Additional Options → Startup scripts</strong> (DigitalOcean) or
 <strong>Cloud config</strong> (Hetzner), and create the server.</li>
 <li>Open the server's IP address in a browser. Setup takes about 10 minutes, and the page shows how far it got.</li>
 </ol>
@@ -1278,7 +1278,7 @@ in the <a href="https://console.hetzner.com">Hetzner Console</a>, your project's
 <a href="https://cloud.linode.com/stackscripts/{LINODE_STACKSCRIPT}">StackScript</a> is already a form with the same
 settings, and so is <a href="{html.escape(AWS_LAUNCH)}">Launch on AWS</a>.</p>
 {launch_section()}
-<noscript><p>This page needs JavaScript to make the lines. Without it, use
+<noscript><p>This page needs JavaScript to make the setup text. Without it, use
 <a href="https://raw.githubusercontent.com/tkimnguyen/plone-in-a-box/{version}/src/user-data.sh">user-data.sh</a>
 and fill in its setting lines.</p></noscript>
 <style>{SETUP_STYLE}</style>
@@ -1286,8 +1286,8 @@ and fill in its setting lines.</p></noscript>
 <script>{SETUP_SCRIPT}</script>
 <script type="application/json" id="launch-data">{launch_data()}</script>
 <script>{LAUNCH_SCRIPT}</script>"""
-    return page("Your setup lines: Plone in a Box™",
-                "Fill in a form for a Plone in a Box server, then copy the lines or let the page create the server "
+    return page("Create your site: Plone in a Box™",
+                "Fill in a form for your Plone in a Box site, then copy the setup text or let the page create the server "
                 "on DigitalOcean, Linode or Hetzner.", body)
 
 
@@ -1488,7 +1488,7 @@ server's IP address, and check it with <code>dig +short</code> followed by the d
 
 
 def pages(entries):
-    """{path relative to docs/: content} for the start page, the setup lines and domain pages, and docs/try/."""
+    """{path relative to docs/: content} for the start page, the Create your site and domain pages, and docs/try/."""
     version = release()
     out = {"index.html": start_page(version, entries), "try/index.html": index_page(entries),
            "setup/index.html": setup_page(version, entries), "domain/index.html": domain_page()}

@@ -1,11 +1,11 @@
 2.29 (unreleased)
 -----------------
 
-- **Your setup lines, for DigitalOcean and Hetzner:** a page that makes the
-  lines to paste from a form (password, domain, time zone, email, a theme, a
+- **Create your site, for DigitalOcean and Hetzner:** a page that writes the
+  setup text to paste from a form (password, domain, time zone, email, a theme, a
   demo login and the rest), at collective.github.io/plone-in-a-box/setup/,
   linked from the start page and the setup guide. Nothing you type is sent to
-  us: the lines are made in your browser.
+  us: the setup text is made in your browser.
 
 - **Or let the page create the server:** with a key from DigitalOcean, Linode
   or Hetzner, the same page creates the server, with a size and place you

@@ -60,7 +60,7 @@ jobs:
         run: |
           default=$(grep -A3 '^  Release:' src/aws/cloudformation.yaml | sed -n 's/.*Default: "\(.*\)"/\1/p')
           [ "$default" = "$TAG" ] || { echo "::error::The template's Release default is $default, not $TAG"; exit 1; }
-      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         if: steps.release.outputs.skip != 'true'
         with:
           role-to-assume: ${{ env.ROLE }}

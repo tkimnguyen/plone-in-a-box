@@ -1,14 +1,14 @@
 # Plone in a Box usage counts
 
-Updated 2026-12-09 by `scripts/usage-stats.py`; every row is in `usage.csv`.
+Updated 2026-12-10 by `scripts/usage-stats.py`; every row is in `usage.csv`.
 
 ## Servers created on Linode
 
 | StackScript | Servers created | Still running | As of |
 |---|---:|---:|---|
-| 2318969 Juizi Dashboard | 0 | 0 | 2026-12-09 |
-| 692002 deprecated duplicate | 22 | 0 | 2026-12-09 |
-| 931893 Plone in a Box | 20 | 0 | 2026-12-09 |
+| 2318969 Juizi Dashboard | 0 | 0 | 2026-12-10 |
+| 692002 deprecated duplicate | 22 | 0 | 2026-12-10 |
+| 931893 Plone in a Box | 20 | 0 | 2026-12-10 |
 
 ## Servers that send usage statistics
 
@@ -31,8 +31,8 @@ CloudFormation fetches the template to show the Launch Stack page, and probably 
 
 | Package | Downloads | As of |
 |---|---:|---|
-| ghcr.io/collective/plone-in-a-box-backend | 541 | 2026-12-09 |
-| ghcr.io/collective/plone-in-a-box-frontend | 604 | 2026-12-09 |
+| ghcr.io/collective/plone-in-a-box-backend | 547 | 2026-12-10 |
+| ghcr.io/collective/plone-in-a-box-frontend | 607 | 2026-12-10 |
 
 ## GitHub visitors by week (unique visitors are summed over the days)
 
@@ -41,7 +41,7 @@ Clones are left out: most come from automated services that copy public reposito
 | Week of | Repository | Views | Unique viewers |
 |---|---|---:|---:|
 | 2026-12-07 | tkimnguyen/plone-in-a-box | 0 | 0 |
-| 2026-12-07 | collective/plone-in-a-box | 1 | 1 |
+| 2026-12-07 | collective/plone-in-a-box | 5 | 2 |
 | 2026-11-30 | tkimnguyen/plone-in-a-box | 33 | 12 |
 | 2026-11-30 | collective/plone-in-a-box | 63 | 30 |
 | 2026-11-23 | tkimnguyen/plone-in-a-box | 80 | 21 |

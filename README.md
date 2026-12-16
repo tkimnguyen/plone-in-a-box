@@ -1,14 +1,14 @@
 # Plone in a Box usage counts
 
-Updated 2026-12-15 by `scripts/usage-stats.py`; every row is in `usage.csv`.
+Updated 2026-12-16 by `scripts/usage-stats.py`; every row is in `usage.csv`.
 
 ## Servers created on Linode
 
 | StackScript | Servers created | Still running | As of |
 |---|---:|---:|---|
-| 2318969 Juizi Dashboard | 0 | 0 | 2026-12-15 |
-| 692002 deprecated duplicate | 22 | 0 | 2026-12-15 |
-| 931893 Plone in a Box | 21 | 0 | 2026-12-15 |
+| 2318969 Juizi Dashboard | 0 | 0 | 2026-12-16 |
+| 692002 deprecated duplicate | 22 | 0 | 2026-12-16 |
+| 931893 Plone in a Box | 21 | 0 | 2026-12-16 |
 
 ## Servers that send usage statistics
 
@@ -31,8 +31,8 @@ CloudFormation fetches the template to show the Launch Stack page, and probably 
 
 | Package | Downloads | As of |
 |---|---:|---|
-| ghcr.io/collective/plone-in-a-box-backend | 598 | 2026-12-15 |
-| ghcr.io/collective/plone-in-a-box-frontend | 773 | 2026-12-15 |
+| ghcr.io/collective/plone-in-a-box-backend | 600 | 2026-12-16 |
+| ghcr.io/collective/plone-in-a-box-frontend | 777 | 2026-12-16 |
 
 ## GitHub visitors by week (unique visitors are summed over the days)
 

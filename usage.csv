@@ -350,6 +350,14 @@ date,source,item,metric,value
 2026-12-13,reports,servers: reporting in the last 8 days,servers,0
 2026-12-14,ghcr,collective/plone-in-a-box-backend,downloads_total,588
 2026-12-14,ghcr,collective/plone-in-a-box-frontend,downloads_total,717
+2026-12-14,github-clones,collective/plone-in-a-box,count,23
+2026-12-14,github-clones,collective/plone-in-a-box,uniques,6
+2026-12-14,github-clones,tkimnguyen/plone-in-a-box,count,85
+2026-12-14,github-clones,tkimnguyen/plone-in-a-box,uniques,32
+2026-12-14,github-views,collective/plone-in-a-box,count,3
+2026-12-14,github-views,collective/plone-in-a-box,uniques,3
+2026-12-14,github-views,tkimnguyen/plone-in-a-box,count,0
+2026-12-14,github-views,tkimnguyen/plone-in-a-box,uniques,0
 2026-12-14,linode,2318969 Juizi Dashboard,deploys_active,0
 2026-12-14,linode,2318969 Juizi Dashboard,deploys_total,0
 2026-12-14,linode,692002 deprecated duplicate,deploys_active,0
@@ -360,6 +368,14 @@ date,source,item,metric,value
 2026-12-14,reports,servers: reporting in the last 8 days,servers,0
 2026-12-15,ghcr,collective/plone-in-a-box-backend,downloads_total,598
 2026-12-15,ghcr,collective/plone-in-a-box-frontend,downloads_total,773
+2026-12-15,github-clones,collective/plone-in-a-box,count,29
+2026-12-15,github-clones,collective/plone-in-a-box,uniques,11
+2026-12-15,github-clones,tkimnguyen/plone-in-a-box,count,48
+2026-12-15,github-clones,tkimnguyen/plone-in-a-box,uniques,20
+2026-12-15,github-views,collective/plone-in-a-box,count,3
+2026-12-15,github-views,collective/plone-in-a-box,uniques,3
+2026-12-15,github-views,tkimnguyen/plone-in-a-box,count,1
+2026-12-15,github-views,tkimnguyen/plone-in-a-box,uniques,1
 2026-12-15,linode,2318969 Juizi Dashboard,deploys_active,0
 2026-12-15,linode,2318969 Juizi Dashboard,deploys_total,0
 2026-12-15,linode,692002 deprecated duplicate,deploys_active,0
@@ -378,3 +394,13 @@ date,source,item,metric,value
 2026-12-16,linode,931893 Plone in a Box,deploys_total,21
 2026-12-16,reports,servers: ever reported,servers,0
 2026-12-16,reports,servers: reporting in the last 8 days,servers,0
+2026-12-17,ghcr,collective/plone-in-a-box-backend,downloads_total,603
+2026-12-17,ghcr,collective/plone-in-a-box-frontend,downloads_total,782
+2026-12-17,linode,2318969 Juizi Dashboard,deploys_active,0
+2026-12-17,linode,2318969 Juizi Dashboard,deploys_total,0
+2026-12-17,linode,692002 deprecated duplicate,deploys_active,0
+2026-12-17,linode,692002 deprecated duplicate,deploys_total,22
+2026-12-17,linode,931893 Plone in a Box,deploys_active,0
+2026-12-17,linode,931893 Plone in a Box,deploys_total,21
+2026-12-17,reports,servers: ever reported,servers,0
+2026-12-17,reports,servers: reporting in the last 8 days,servers,0
